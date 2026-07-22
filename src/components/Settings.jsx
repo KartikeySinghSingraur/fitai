@@ -20,15 +20,15 @@ export default function Settings({ apiKey, onSaveKey, onResetProfile, onLoadMock
 
       {/* API Key Form */}
       <form onSubmit={handleSave} className="glass-card" style={{ marginBottom: "2rem" }}>
-        <h3 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}>Gemini API Key</h3>
+        <h3 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}>NVIDIA API Key</h3>
         
         <div className="form-group">
-          <label className="form-label">Enter Gemini API Key</label>
+          <label className="form-label">Enter NVIDIA API Key</label>
           <input
             type="password"
             value={keyInput}
             onChange={(e) => setKeyInput(e.target.value)}
-            placeholder="AIzaSy..."
+            placeholder="nvapi-..."
             className="form-control"
             style={{ fontFamily: "monospace" }}
           />
@@ -36,14 +36,14 @@ export default function Settings({ apiKey, onSaveKey, onResetProfile, onLoadMock
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
           <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", maxWidth: "300px" }}>
-            Don't have a key? Get one for free at{" "}
+            Don't have a key? Get one at the{" "}
             <a
-              href="https://aistudio.google.com/"
+              href="https://build.nvidia.com/"
               target="_blank"
               rel="noopener noreferrer"
               style={{ color: "var(--accent-secondary)", textDecoration: "underline" }}
             >
-              Google AI Studio
+              NVIDIA API Catalog
             </a>
           </span>
           <button type="submit" className="btn btn-primary" style={{ padding: "0.6rem 1.5rem" }}>

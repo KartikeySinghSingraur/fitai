@@ -1,7 +1,7 @@
-// Utility to interact with Gemini API client-side
+// Utility to interact with NVIDIA API client-side (OpenAI-compatible)
 
 export async function generateFitnessPlan(apiKey, profile) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const url = "https://integrate.api.nvidia.com/v1/chat/completions";
 
   const prompt = `
 You are an expert AI Personal Trainer and Sports Nutritionist. 
@@ -20,7 +20,7 @@ USER PROFILE:
 - Program Duration: ${profile.timeline} weeks
 - Daily Time Commitment: ${profile.dailyTime} minutes
 
-Format the output strictly as a JSON object matching this TypeScript-like interface:
+Format the output strictly as a JSON object matching this schema:
 {
   "workoutPlan": {
     "splitName": "string",
@@ -66,6 +66,7 @@ Guidelines:
 2. Tailor the exercises to be doable in a home gym or standard gym, focusing on main compounds and key accessories.
 3. Be mindful of their time commitment (${profile.dailyTime} minutes/day). Ensure the total exercise volume fits within this timeframe.
 4. If medical history or injury is reported, avoid movements that stress those areas and provide safe alternatives in the notes.
+5. Return ONLY the raw JSON string. Do not include markdown code block syntax like \`\`\`json.
 `;
 
   try {
@@ -73,20 +74,20 @@ Guidelines:
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        contents: [
+        model: "meta/llama-3.1-8b-instruct",
+        messages: [
           {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
+            role: "user",
+            content: prompt,
           },
         ],
-        generationConfig: {
-          responseMimeType: "application/json",
-        },
+        response_format: { type: "json_object" },
+        temperature: 0.2,
+        top_p: 0.7,
+        max_tokens: 3000,
       }),
     });
 
@@ -96,16 +97,16 @@ Guidelines:
     }
 
     const data = await response.json();
-    const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const textContent = data.choices?.[0]?.message?.content;
     return JSON.parse(textContent);
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error("NVIDIA API Error:", error);
     throw error;
   }
 }
 
 export async function adjustFitnessPlan(apiKey, currentPlan, adjustmentRequest) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+  const url = "https://integrate.api.nvidia.com/v1/chat/completions";
 
   const prompt = `
 You are an expert AI Personal Trainer. The user has an active training plan and needs to make an adjustment due to a schedule conflict, injury, missed day, or time constraint.
@@ -121,7 +122,7 @@ Analyze the request and modify the workout plan accordingly.
 - If they have a temporary injury (e.g. sore wrist), replace affected exercises with safe alternatives.
 - If they have limited time today, compress the day's session into a high-intensity/short-duration workout (supersets, drop sets) fitting their limit.
 
-Format the output strictly as a JSON object matching this TypeScript-like interface:
+Format the output strictly as a JSON object matching this schema:
 {
   "adjustmentExplanation": "string", // Encouraging explanation of what changes were made and why.
   "updatedWorkoutPlan": {
@@ -144,6 +145,8 @@ Format the output strictly as a JSON object matching this TypeScript-like interf
     ]
   }
 }
+
+Return ONLY the raw JSON string. Do not include markdown code block syntax.
 `;
 
   try {
@@ -151,20 +154,20 @@ Format the output strictly as a JSON object matching this TypeScript-like interf
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        contents: [
+        model: "meta/llama-3.1-8b-instruct",
+        messages: [
           {
-            parts: [
-              {
-                text: prompt,
-              },
-            ],
+            role: "user",
+            content: prompt,
           },
         ],
-        generationConfig: {
-          responseMimeType: "application/json",
-        },
+        response_format: { type: "json_object" },
+        temperature: 0.2,
+        top_p: 0.7,
+        max_tokens: 3000,
       }),
     });
 
@@ -174,10 +177,10 @@ Format the output strictly as a JSON object matching this TypeScript-like interf
     }
 
     const data = await response.json();
-    const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const textContent = data.choices?.[0]?.message?.content;
     return JSON.parse(textContent);
   } catch (error) {
-    console.error("Gemini API Error:", error);
+    console.error("NVIDIA API Error:", error);
     throw error;
   }
 }

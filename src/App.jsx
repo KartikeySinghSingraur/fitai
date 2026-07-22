@@ -114,7 +114,8 @@ function App() {
 
   // Load state on startup
   useEffect(() => {
-    const savedKey = localStorage.getItem("fitai_api_key") || "";
+    const envKey = import.meta.env.VITE_NVIDIA_API_KEY || "";
+    const savedKey = localStorage.getItem("fitai_api_key") || envKey;
     const savedUser = localStorage.getItem("fitai_user");
     const savedProfile = localStorage.getItem("fitai_profile");
     const savedPlan = localStorage.getItem("fitai_plan");
