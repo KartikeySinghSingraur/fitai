@@ -151,6 +151,7 @@ export default function Dashboard({
               onSaveKey={onSaveKey}
               onResetProfile={onResetProfile}
               onLoadMockData={onLoadMockData}
+              hasEnvKey={!!import.meta.env.VITE_NVIDIA_API_KEY}
             />
           )}
         </div>

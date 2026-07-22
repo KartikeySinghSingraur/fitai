@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-export default function Settings({ apiKey, onSaveKey, onResetProfile, onLoadMockData }) {
+export default function Settings({ apiKey, onSaveKey, onResetProfile, onLoadMockData, hasEnvKey }) {
   const [keyInput, setKeyInput] = useState(apiKey || "");
 
   const handleSave = (e) => {
@@ -18,39 +18,51 @@ export default function Settings({ apiKey, onSaveKey, onResetProfile, onLoadMock
         Configure your AI services and manage your personal trainer data.
       </p>
 
-      {/* API Key Form */}
-      <form onSubmit={handleSave} className="glass-card" style={{ marginBottom: "2rem" }}>
-        <h3 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}>NVIDIA API Key</h3>
-        
-        <div className="form-group">
-          <label className="form-label">Enter NVIDIA API Key</label>
-          <input
-            type="password"
-            value={keyInput}
-            onChange={(e) => setKeyInput(e.target.value)}
-            placeholder="nvapi-..."
-            className="form-control"
-            style={{ fontFamily: "monospace" }}
-          />
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
-          <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", maxWidth: "300px" }}>
-            Don't have a key? Get one at the{" "}
-            <a
-              href="https://build.nvidia.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "var(--accent-secondary)", textDecoration: "underline" }}
-            >
-              NVIDIA API Catalog
-            </a>
+      {/* API Key Form or Active Status */}
+      {hasEnvKey ? (
+        <div className="glass-card" style={{ marginBottom: "2rem", borderLeft: "4px solid var(--accent-success)", background: "rgba(16, 185, 129, 0.02)" }}>
+          <h3 style={{ fontSize: "1.2rem", marginBottom: "0.5rem" }}>AI Personal Trainer Status</h3>
+          <p style={{ color: "var(--text-secondary)", fontSize: "0.85rem", marginBottom: "0.75rem" }}>
+            The AI Trainer is fully active and managed securely by the platform owner.
+          </p>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", color: "var(--accent-success)", fontWeight: 700, fontSize: "0.95rem" }}>
+            🟢 Connected & Online
           </span>
-          <button type="submit" className="btn btn-primary" style={{ padding: "0.6rem 1.5rem" }}>
-            Save Key
-          </button>
         </div>
-      </form>
+      ) : (
+        <form onSubmit={handleSave} className="glass-card" style={{ marginBottom: "2rem" }}>
+          <h3 style={{ fontSize: "1.2rem", marginBottom: "1rem" }}>NVIDIA API Key</h3>
+          
+          <div className="form-group">
+            <label className="form-label">Enter NVIDIA API Key</label>
+            <input
+              type="password"
+              value={keyInput}
+              onChange={(e) => setKeyInput(e.target.value)}
+              placeholder="nvapi-..."
+              className="form-control"
+              style={{ fontFamily: "monospace" }}
+            />
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1.5rem", flexWrap: "wrap", gap: "1rem" }}>
+            <span style={{ fontSize: "0.8rem", color: "var(--text-muted)", maxWidth: "300px" }}>
+              Don't have a key? Get one at the{" "}
+              <a
+                href="https://build.nvidia.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "var(--accent-secondary)", textDecoration: "underline" }}
+              >
+                NVIDIA API Catalog
+              </a>
+            </span>
+            <button type="submit" className="btn btn-primary" style={{ padding: "0.6rem 1.5rem" }}>
+              Save Key
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Mock Data Card */}
       <div className="glass-card" style={{ marginBottom: "2rem", borderLeft: "4px solid var(--accent-secondary)" }}>
