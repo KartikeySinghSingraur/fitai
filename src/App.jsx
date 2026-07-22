@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import Login from "./components/Login";
 import OnboardingForm from "./components/OnboardingForm";
 import Dashboard from "./components/Dashboard";
 import { generateFitnessPlan } from "./utils/geminiApi";
@@ -106,6 +107,7 @@ const getMockPlan = (dietaryPreference, goal, celebrityTarget) => {
 
 function App() {
   const [apiKey, setApiKey] = useState("");
+  const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [plan, setPlan] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -113,13 +115,49 @@ function App() {
   // Load state on startup
   useEffect(() => {
     const savedKey = localStorage.getItem("fitai_api_key") || "";
+    const savedUser = localStorage.getItem("fitai_user");
     const savedProfile = localStorage.getItem("fitai_profile");
     const savedPlan = localStorage.getItem("fitai_plan");
 
     if (savedKey) setApiKey(savedKey);
+    if (savedUser) setUser(JSON.parse(savedUser));
     if (savedProfile) setProfile(JSON.parse(savedProfile));
     if (savedPlan) setPlan(JSON.parse(savedPlan));
   }, []);
+
+  const handleLogin = (loggedInUser) => {
+    setUser(loggedInUser);
+    localStorage.setItem("fitai_user", JSON.stringify(loggedInUser));
+
+    // Pre-fill user name into default profile if no profile exists
+    if (!profile) {
+      const defaultProfile = {
+        name: loggedInUser.name || "",
+        age: "",
+        gender: "Male",
+        weight: "",
+        height: "",
+        medicalHistory: "",
+        dietaryPreference: "Non-Veg",
+        goal: "Aesthetic Physique",
+        celebrityTarget: "",
+        timeline: "12",
+        dailyTime: "60"
+      };
+      setProfile(defaultProfile);
+    }
+  };
+
+  const handleLogout = () => {
+    if (window.confirm("Are you sure you want to log out? This will clear your active session.")) {
+      setUser(null);
+      setPlan(null);
+      setProfile(null);
+      localStorage.removeItem("fitai_user");
+      localStorage.removeItem("fitai_profile");
+      localStorage.removeItem("fitai_plan");
+    }
+  };
 
   const handleSaveKey = (key) => {
     setApiKey(key);
@@ -129,8 +167,7 @@ function App() {
   const handleResetProfile = () => {
     if (window.confirm("Are you sure you want to delete your active plan?")) {
       setPlan(null);
-      setProfile(null);
-      localStorage.removeItem("fitai_profile");
+      setProfile(user ? { ...profile, name: user.name } : null);
       localStorage.removeItem("fitai_plan");
     }
   };
@@ -145,7 +182,7 @@ function App() {
     localStorage.setItem("fitai_plan", JSON.stringify(mock));
     if (!profile) {
       const mockProfile = {
-        name: "Demo Athlete",
+        name: user?.name || "Demo Athlete",
         age: "28",
         gender: "Male",
         weight: "85",
@@ -195,7 +232,7 @@ function App() {
     localStorage.setItem("fitai_plan", JSON.stringify(updatedPlan));
   };
 
-  // If loading, render a beautiful glassmorphic spinner overlay
+  // Loading Screen
   if (loading) {
     return (
       <div className="flex-center" style={{ minHeight: "100vh", flexDirection: "column", gap: "1.5rem", padding: "2rem", textAlign: "center" }}>
@@ -205,7 +242,7 @@ function App() {
             Assembling Your Program
           </h2>
           <p style={{ color: "var(--text-secondary)", fontSize: "0.95rem" }}>
-            Our AI Trainer is computing calorie macros and compiling a specialized exercise routine matching your physique target...
+            Our AI Trainer is computing calorie macros and compiling a specialized exercise routine matching your target...
           </p>
         </div>
         <style>{`
@@ -218,7 +255,11 @@ function App() {
     );
   }
 
-  // Choose which screen to render
+  // Auth Routing
+  if (!user) {
+    return <Login onLogin={handleLogin} />;
+  }
+
   return (
     <>
       {plan ? (
@@ -230,17 +271,20 @@ function App() {
           onResetProfile={handleResetProfile}
           onLoadMockData={handleLoadMockData}
           onPlanUpdate={handlePlanUpdate}
+          onLogout={handleLogout}
         />
       ) : (
         <div style={{ padding: "2rem 1rem" }}>
-          <div style={{ textAlign: "center", marginBottom: "1rem", marginTop: "2rem" }}>
-            <span style={{ fontSize: "3.5rem" }}>💪</span>
-            <h1 style={{ fontSize: "2.8rem", fontWeight: 900 }} className="text-gradient">
-              Fit<span className="text-gradient-purple">AI</span>
-            </h1>
-            <p style={{ color: "var(--text-secondary)", fontSize: "1.1rem", marginTop: "0.25rem" }}>
-              Your Autonomous AI Personal Trainer & Camera Pose Coach
-            </p>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", maxWidth: "600px", margin: "2rem auto 0.5rem", flexWrap: "wrap", gap: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+              <span style={{ fontSize: "2rem" }}>💪</span>
+              <h1 style={{ fontSize: "1.8rem", fontWeight: 900 }} className="text-gradient">
+                Fit<span className="text-gradient-purple">AI</span>
+              </h1>
+            </div>
+            <button onClick={handleLogout} className="btn btn-secondary" style={{ padding: "0.4rem 1rem", fontSize: "0.85rem" }}>
+              🚪 Log Out
+            </button>
           </div>
           <OnboardingForm onSubmit={handleOnboardingSubmit} initialData={profile} />
         </div>

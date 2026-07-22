@@ -11,9 +11,14 @@ export default function Dashboard({
   onSaveKey,
   onResetProfile,
   onLoadMockData,
-  onPlanUpdate
+  onPlanUpdate,
+  onLogout
 }) {
   const [activeTab, setActiveTab] = useState("plan");
+
+  // Fallback to check avatar in localstorage user details if profile doesn't have it
+  const savedUser = JSON.parse(localStorage.getItem("fitai_user") || "{}");
+  const avatarUrl = savedUser?.avatar || "";
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
@@ -34,6 +39,8 @@ export default function Dashboard({
           borderRadius: "16px",
           boxShadow: "0 10px 30px -10px rgba(0, 0, 0, 0.5)",
           border: "1px solid var(--border-glass)",
+          flexWrap: "wrap",
+          gap: "1rem"
         }}
       >
         {/* App Brand */}
@@ -45,7 +52,7 @@ export default function Dashboard({
         </div>
 
         {/* Tab Buttons */}
-        <nav style={{ display: "flex", gap: "0.5rem" }}>
+        <nav style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <button
             onClick={() => setActiveTab("plan")}
             className={`btn ${activeTab === "plan" ? "btn-primary" : "btn-secondary"}`}
@@ -76,14 +83,43 @@ export default function Dashboard({
           </button>
         </nav>
 
-        {/* User Badge */}
-        <div className="glass-card" style={{ display: "flex", alignItems: "center", gap: "0.5rem", padding: "0.4rem 1rem", borderRadius: "12px", margin: 0, border: "1px solid rgba(255,255,255,0.05)" }}>
-          <div style={{ textAlign: "right" }}>
-            <p style={{ fontSize: "0.85rem", fontWeight: 700, margin: 0 }}>{profile?.name || "Athlete"}</p>
-            <p style={{ fontSize: "0.7rem", color: "var(--accent-secondary)", margin: 0 }}>
-              {profile?.goal === "Celebrity Physique" ? `${profile.celebrityTarget} Inspiration` : profile?.goal || "Training Active"}
-            </p>
+        {/* User Badge & Logout */}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+          <div className="glass-card" style={{ 
+            display: "flex", 
+            alignItems: "center", 
+            gap: "0.75rem", 
+            padding: "0.4rem 1rem", 
+            borderRadius: "12px", 
+            margin: 0, 
+            border: "1px solid rgba(255,255,255,0.05)" 
+          }}>
+            {avatarUrl ? (
+              <img 
+                src={avatarUrl} 
+                alt="Profile" 
+                referrerPolicy="no-referrer"
+                style={{ width: "30px", height: "30px", borderRadius: "50%", border: "1px solid var(--accent-primary)" }} 
+              />
+            ) : (
+              <span style={{ fontSize: "1.2rem" }}>👤</span>
+            )}
+            <div style={{ textAlign: "left" }}>
+              <p style={{ fontSize: "0.85rem", fontWeight: 700, margin: 0 }}>{profile?.name || "Athlete"}</p>
+              <p style={{ fontSize: "0.7rem", color: "var(--accent-secondary)", margin: 0 }}>
+                {profile?.goal === "Celebrity Physique" ? `${profile.celebrityTarget} Inspiration` : profile?.goal || "Training Active"}
+              </p>
+            </div>
           </div>
+          
+          <button 
+            onClick={onLogout} 
+            className="btn btn-secondary" 
+            style={{ padding: "0.5rem 0.8rem", borderRadius: "12px", fontSize: "1.1rem" }}
+            title="Log Out"
+          >
+            🚪
+          </button>
         </div>
       </header>
 
